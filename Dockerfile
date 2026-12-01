@@ -1,4 +1,4 @@
-﻿FROM mcr.microsoft.com/playwright:v1.49.0-noble
+﻿FROM mcr.microsoft.com/playwright:v1.65.2-noble
 
 WORKDIR /app
 
@@ -8,3 +8,4 @@ RUN npm ci
 COPY . .
 
 CMD ["npm", "test"]
+
