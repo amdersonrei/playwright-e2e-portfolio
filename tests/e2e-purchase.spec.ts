@@ -1,27 +1,20 @@
-﻿import { test } from '@playwright/test';
+﻿import { test } from '../fixtures/baseTest';
 import { generateRandomUser, UserData } from '../utils/userDataGenerator';
-import { UserApiHelper } from '../api/UserApiHelper';
-import { LoginPage } from '../pages/LoginPage';
-import { ProductsPage } from '../pages/ProductsPage';
-import { CartPage } from '../pages/CartPage';
-import { CheckoutPage } from '../pages/CheckoutPage';
 
-test.describe('E2E Full Purchase Flow (Hybrid API + UI)', () => {
+test.describe('E2E Full Purchase Flow (Hybrid API + UI) @e2e', () => {
   let user: UserData;
-  let userApi: UserApiHelper;
 
-  test.beforeEach(async ({ request }) => {
+  test.beforeEach(async ({ userApi }) => {
     user = generateRandomUser();
-    userApi = new UserApiHelper(request);
     await userApi.createUser(user);
   });
 
-  test('should search product, complete checkout and download invoice', async ({ page }) => {
-    const loginPage = new LoginPage(page);
-    const productsPage = new ProductsPage(page);
-    const cartPage = new CartPage(page);
-    const checkoutPage = new CheckoutPage(page);
-
+  test('should search product, complete checkout and download invoice', async ({
+    loginPage,
+    productsPage,
+    cartPage,
+    checkoutPage,
+  }) => {
     await loginPage.goto();
     await loginPage.login(user.email, user.password);
     await loginPage.assertUserIsLoggedIn(user.name);
@@ -35,7 +28,7 @@ test.describe('E2E Full Purchase Flow (Hybrid API + UI)', () => {
     await checkoutPage.assertOrderPlacedAndDownloadInvoice();
   });
 
-  test.afterEach(async () => {
+  test.afterEach(async ({ userApi }) => {
     await userApi.deleteUser(user.email, user.password);
   });
 });
